@@ -1,0 +1,1025 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+local ESPEnabled = true
+local BoxEnabled = true
+local HealthBarEnabled = true
+local TracersEnabled = true
+local NotifyEnabled = false
+local DesyncEnabled = false
+local AimbotEnabled = false
+local NotifyVolume = 1
+local MaxDistance = 500
+local NotifyDistance = 10
+local AimbotFOV = 100
+local AimbotBind = Enum.KeyCode.Q
+local AimbotBindType = "Keyboard"
+local WaitingForBind = false
+local ESPColor = Color3.fromRGB(255, 0, 0)
+local ESPObjects = {}
+local NotifiedPlayers = {}
+local desyncConnection = nil
+local FOVCircle = Drawing.new("Circle")
+FOVCircle.Thickness = 2
+FOVCircle.NumSides = 500
+FOVCircle.Radius = 100
+FOVCircle.Filled = false
+FOVCircle.Visible = false
+FOVCircle.Color = Color3.fromRGB(255, 0, 0)
+FOVCircle.Transparency = 1
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 200, 0, 520)
+Frame.Position = UDim2.new(0.5, -100, 0, 20)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = Frame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundTransparency = 1
+Title.Text = "ESP Player do DH"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+Title.Parent = Frame
+
+local OnButton = Instance.new("TextButton")
+OnButton.Size = UDim2.new(0, 80, 0, 40)
+OnButton.Position = UDim2.new(0, 15, 0, 45)
+OnButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+OnButton.Text = "ON"
+OnButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OnButton.Font = Enum.Font.GothamBold
+OnButton.TextSize = 18
+OnButton.Parent = Frame
+
+local OnCorner = Instance.new("UICorner")
+OnCorner.CornerRadius = UDim.new(0, 6)
+OnCorner.Parent = OnButton
+
+local OffButton = Instance.new("TextButton")
+OffButton.Size = UDim2.new(0, 80, 0, 40)
+OffButton.Position = UDim2.new(0, 105, 0, 45)
+OffButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+OffButton.Text = "OFF"
+OffButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OffButton.Font = Enum.Font.GothamBold
+OffButton.TextSize = 18
+OffButton.Parent = Frame
+
+local OffCorner = Instance.new("UICorner")
+OffCorner.CornerRadius = UDim.new(0, 6)
+OffCorner.Parent = OffButton
+
+local ColorLabel = Instance.new("TextLabel")
+ColorLabel.Size = UDim2.new(1, 0, 0, 20)
+ColorLabel.Position = UDim2.new(0, 0, 0, 90)
+ColorLabel.BackgroundTransparency = 1
+ColorLabel.Text = "Cor:"
+ColorLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+ColorLabel.Font = Enum.Font.Gotham
+ColorLabel.TextSize = 12
+ColorLabel.Parent = Frame
+
+local RedButton = Instance.new("TextButton")
+RedButton.Size = UDim2.new(0, 30, 0, 30)
+RedButton.Position = UDim2.new(0, 5, 0, 110)
+RedButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+RedButton.Text = ""
+RedButton.Parent = Frame
+local RedCorner = Instance.new("UICorner")
+RedCorner.CornerRadius = UDim.new(0, 6)
+RedCorner.Parent = RedButton
+
+local GreenButton = Instance.new("TextButton")
+GreenButton.Size = UDim2.new(0, 30, 0, 30)
+GreenButton.Position = UDim2.new(0, 38, 0, 110)
+GreenButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+GreenButton.Text = ""
+GreenButton.Parent = Frame
+local GreenCorner = Instance.new("UICorner")
+GreenCorner.CornerRadius = UDim.new(0, 6)
+GreenCorner.Parent = GreenButton
+
+local BlueButton = Instance.new("TextButton")
+BlueButton.Size = UDim2.new(0, 30, 0, 30)
+BlueButton.Position = UDim2.new(0, 71, 0, 110)
+BlueButton.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
+BlueButton.Text = ""
+BlueButton.Parent = Frame
+local BlueCorner = Instance.new("UICorner")
+BlueCorner.CornerRadius = UDim.new(0, 6)
+BlueCorner.Parent = BlueButton
+
+local PurpleButton = Instance.new("TextButton")
+PurpleButton.Size = UDim2.new(0, 30, 0, 30)
+PurpleButton.Position = UDim2.new(0, 104, 0, 110)
+PurpleButton.BackgroundColor3 = Color3.fromRGB(200, 0, 255)
+PurpleButton.Text = ""
+PurpleButton.Parent = Frame
+local PurpleCorner = Instance.new("UICorner")
+PurpleCorner.CornerRadius = UDim.new(0, 6)
+PurpleCorner.Parent = PurpleButton
+
+local YellowButton = Instance.new("TextButton")
+YellowButton.Size = UDim2.new(0, 30, 0, 30)
+YellowButton.Position = UDim2.new(0, 137, 0, 110)
+YellowButton.BackgroundColor3 = Color3.fromRGB(255, 255, 0)
+YellowButton.Text = ""
+YellowButton.Parent = Frame
+local YellowCorner = Instance.new("UICorner")
+YellowCorner.CornerRadius = UDim.new(0, 6)
+YellowCorner.Parent = YellowButton
+
+local WhiteButton = Instance.new("TextButton")
+WhiteButton.Size = UDim2.new(0, 30, 0, 30)
+WhiteButton.Position = UDim2.new(0, 170, 0, 110)
+WhiteButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+WhiteButton.BorderSizePixel = 1
+WhiteButton.BorderColor3 = Color3.fromRGB(100, 100, 100)
+WhiteButton.Text = ""
+WhiteButton.Parent = Frame
+local WhiteCorner = Instance.new("UICorner")
+WhiteCorner.CornerRadius = UDim.new(0, 6)
+WhiteCorner.Parent = WhiteButton
+
+local BoxLabel = Instance.new("TextLabel")
+BoxLabel.Size = UDim2.new(0, 70, 0, 20)
+BoxLabel.Position = UDim2.new(0, 10, 0, 150)
+BoxLabel.BackgroundTransparency = 1
+BoxLabel.Text = "Box:"
+BoxLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+BoxLabel.Font = Enum.Font.Gotham
+BoxLabel.TextSize = 12
+BoxLabel.TextXAlignment = Enum.TextXAlignment.Left
+BoxLabel.Parent = Frame
+
+local BoxOnBtn = Instance.new("TextButton")
+BoxOnBtn.Size = UDim2.new(0, 50, 0, 25)
+BoxOnBtn.Position = UDim2.new(0, 80, 0, 147)
+BoxOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+BoxOnBtn.Text = "ON"
+BoxOnBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+BoxOnBtn.Font = Enum.Font.GothamBold
+BoxOnBtn.TextSize = 12
+BoxOnBtn.Parent = Frame
+
+local BoxOffBtn = Instance.new("TextButton")
+BoxOffBtn.Size = UDim2.new(0, 50, 0, 25)
+BoxOffBtn.Position = UDim2.new(0, 140, 0, 147)
+BoxOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+BoxOffBtn.Text = "OFF"
+BoxOffBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+BoxOffBtn.Font = Enum.Font.GothamBold
+BoxOffBtn.TextSize = 12
+BoxOffBtn.Parent = Frame
+
+local TracersLabel = Instance.new("TextLabel")
+TracersLabel.Size = UDim2.new(0, 70, 0, 20)
+TracersLabel.Position = UDim2.new(0, 10, 0, 180)
+TracersLabel.BackgroundTransparency = 1
+TracersLabel.Text = "Tracers:"
+TracersLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TracersLabel.Font = Enum.Font.Gotham
+TracersLabel.TextSize = 12
+TracersLabel.TextXAlignment = Enum.TextXAlignment.Left
+TracersLabel.Parent = Frame
+
+local TracersOnBtn = Instance.new("TextButton")
+TracersOnBtn.Size = UDim2.new(0, 50, 0, 25)
+TracersOnBtn.Position = UDim2.new(0, 80, 0, 177)
+TracersOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+TracersOnBtn.Text = "ON"
+TracersOnBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TracersOnBtn.Font = Enum.Font.GothamBold
+TracersOnBtn.TextSize = 12
+TracersOnBtn.Parent = Frame
+
+local TracersOffBtn = Instance.new("TextButton")
+TracersOffBtn.Size = UDim2.new(0, 50, 0, 25)
+TracersOffBtn.Position = UDim2.new(0, 140, 0, 177)
+TracersOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+TracersOffBtn.Text = "OFF"
+TracersOffBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TracersOffBtn.Font = Enum.Font.GothamBold
+TracersOffBtn.TextSize = 12
+TracersOffBtn.Parent = Frame
+
+local HealthLabel = Instance.new("TextLabel")
+HealthLabel.Size = UDim2.new(0, 70, 0, 20)
+HealthLabel.Position = UDim2.new(0, 10, 0, 210)
+HealthLabel.BackgroundTransparency = 1
+HealthLabel.Text = "Health:"
+HealthLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+HealthLabel.Font = Enum.Font.Gotham
+HealthLabel.TextSize = 12
+HealthLabel.TextXAlignment = Enum.TextXAlignment.Left
+HealthLabel.Parent = Frame
+
+local HealthOnBtn = Instance.new("TextButton")
+HealthOnBtn.Size = UDim2.new(0, 50, 0, 25)
+HealthOnBtn.Position = UDim2.new(0, 80, 0, 207)
+HealthOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+HealthOnBtn.Text = "ON"
+HealthOnBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+HealthOnBtn.Font = Enum.Font.GothamBold
+HealthOnBtn.TextSize = 12
+HealthOnBtn.Parent = Frame
+
+local HealthOffBtn = Instance.new("TextButton")
+HealthOffBtn.Size = UDim2.new(0, 50, 0, 25)
+HealthOffBtn.Position = UDim2.new(0, 140, 0, 207)
+HealthOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+HealthOffBtn.Text = "OFF"
+HealthOffBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+HealthOffBtn.Font = Enum.Font.GothamBold
+HealthOffBtn.TextSize = 12
+HealthOffBtn.Parent = Frame
+
+local NotifyLabel = Instance.new("TextLabel")
+NotifyLabel.Size = UDim2.new(0, 70, 0, 20)
+NotifyLabel.Position = UDim2.new(0, 10, 0, 240)
+NotifyLabel.BackgroundTransparency = 1
+NotifyLabel.Text = "Notify:"
+NotifyLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+NotifyLabel.Font = Enum.Font.Gotham
+NotifyLabel.TextSize = 12
+NotifyLabel.TextXAlignment = Enum.TextXAlignment.Left
+NotifyLabel.Parent = Frame
+
+local NotifyOnBtn = Instance.new("TextButton")
+NotifyOnBtn.Size = UDim2.new(0, 50, 0, 25)
+NotifyOnBtn.Position = UDim2.new(0, 80, 0, 237)
+NotifyOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+NotifyOnBtn.Text = "ON"
+NotifyOnBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+NotifyOnBtn.Font = Enum.Font.GothamBold
+NotifyOnBtn.TextSize = 12
+NotifyOnBtn.Parent = Frame
+
+local NotifyOffBtn = Instance.new("TextButton")
+NotifyOffBtn.Size = UDim2.new(0, 50, 0, 25)
+NotifyOffBtn.Position = UDim2.new(0, 140, 0, 237)
+NotifyOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+NotifyOffBtn.Text = "OFF"
+NotifyOffBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+NotifyOffBtn.Font = Enum.Font.GothamBold
+NotifyOffBtn.TextSize = 12
+NotifyOffBtn.Parent = Frame
+
+local AimbotLabel = Instance.new("TextLabel")
+AimbotLabel.Size = UDim2.new(0, 70, 0, 20)
+AimbotLabel.Position = UDim2.new(0, 10, 0, 270)
+AimbotLabel.BackgroundTransparency = 1
+AimbotLabel.Text = "Aimbot:"
+AimbotLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotLabel.Font = Enum.Font.Gotham
+AimbotLabel.TextSize = 12
+AimbotLabel.TextXAlignment = Enum.TextXAlignment.Left
+AimbotLabel.Parent = Frame
+
+local AimbotOnBtn = Instance.new("TextButton")
+AimbotOnBtn.Size = UDim2.new(0, 50, 0, 25)
+AimbotOnBtn.Position = UDim2.new(0, 80, 0, 267)
+AimbotOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+AimbotOnBtn.Text = "ON"
+AimbotOnBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotOnBtn.Font = Enum.Font.GothamBold
+AimbotOnBtn.TextSize = 12
+AimbotOnBtn.Parent = Frame
+
+local AimbotOffBtn = Instance.new("TextButton")
+AimbotOffBtn.Size = UDim2.new(0, 50, 0, 25)
+AimbotOffBtn.Position = UDim2.new(0, 140, 0, 267)
+AimbotOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+AimbotOffBtn.Text = "OFF"
+AimbotOffBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotOffBtn.Font = Enum.Font.GothamBold
+AimbotOffBtn.TextSize = 12
+AimbotOffBtn.Parent = Frame
+
+local VolumeLabel = Instance.new("TextLabel")
+VolumeLabel.Size = UDim2.new(1, 0, 0, 20)
+VolumeLabel.Position = UDim2.new(0, 0, 0, 300)
+VolumeLabel.BackgroundTransparency = 1
+VolumeLabel.Text = "Volume: 100%"
+VolumeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+VolumeLabel.Font = Enum.Font.Gotham
+VolumeLabel.TextSize = 12
+VolumeLabel.Parent = Frame
+
+local VolumeSliderBack = Instance.new("Frame")
+VolumeSliderBack.Size = UDim2.new(0, 180, 0, 8)
+VolumeSliderBack.Position = UDim2.new(0, 10, 0, 325)
+VolumeSliderBack.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+VolumeSliderBack.BorderSizePixel = 0
+VolumeSliderBack.Parent = Frame
+
+local VolumeSliderFill = Instance.new("Frame")
+VolumeSliderFill.Size = UDim2.new(1, 0, 1, 0)
+VolumeSliderFill.BackgroundColor3 = Color3.fromRGB(100, 200, 255)
+VolumeSliderFill.BorderSizePixel = 0
+VolumeSliderFill.Parent = VolumeSliderBack
+
+local VolumeSliderButton = Instance.new("TextButton")
+VolumeSliderButton.Size = UDim2.new(0, 20, 0, 20)
+VolumeSliderButton.Position = UDim2.new(1, -10, 0.5, -10)
+VolumeSliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+VolumeSliderButton.Text = ""
+VolumeSliderButton.Parent = VolumeSliderBack
+
+local VolumeSliderBtnCorner = Instance.new("UICorner")
+VolumeSliderBtnCorner.CornerRadius = UDim.new(1, 0)
+VolumeSliderBtnCorner.Parent = VolumeSliderButton
+
+local NotifyDistLabel = Instance.new("TextLabel")
+NotifyDistLabel.Size = UDim2.new(1, 0, 0, 20)
+NotifyDistLabel.Position = UDim2.new(0, 0, 0, 340)
+NotifyDistLabel.BackgroundTransparency = 1
+NotifyDistLabel.Text = "Notify Dist: 10m"
+NotifyDistLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+NotifyDistLabel.Font = Enum.Font.Gotham
+NotifyDistLabel.TextSize = 12
+NotifyDistLabel.Parent = Frame
+
+local NotifySliderBack = Instance.new("Frame")
+NotifySliderBack.Size = UDim2.new(0, 180, 0, 8)
+NotifySliderBack.Position = UDim2.new(0, 10, 0, 365)
+NotifySliderBack.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+NotifySliderBack.BorderSizePixel = 0
+NotifySliderBack.Parent = Frame
+
+local NotifySliderFill = Instance.new("Frame")
+NotifySliderFill.Size = UDim2.new(0, 0, 1, 0)
+NotifySliderFill.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+NotifySliderFill.BorderSizePixel = 0
+NotifySliderFill.Parent = NotifySliderBack
+
+local NotifySliderButton = Instance.new("TextButton")
+NotifySliderButton.Size = UDim2.new(0, 20, 0, 20)
+NotifySliderButton.Position = UDim2.new(0, -10, 0.5, -10)
+NotifySliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+NotifySliderButton.Text = ""
+NotifySliderButton.Parent = NotifySliderBack
+
+local NotifySliderBtnCorner = Instance.new("UICorner")
+NotifySliderBtnCorner.CornerRadius = UDim.new(1, 0)
+NotifySliderBtnCorner.Parent = NotifySliderButton
+
+local DistanceLabel = Instance.new("TextLabel")
+DistanceLabel.Size = UDim2.new(1, 0, 0, 20)
+DistanceLabel.Position = UDim2.new(0, 0, 0, 380)
+DistanceLabel.BackgroundTransparency = 1
+DistanceLabel.Text = "Distância: 500m"
+DistanceLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+DistanceLabel.Font = Enum.Font.Gotham
+DistanceLabel.TextSize = 12
+DistanceLabel.Parent = Frame
+
+local SliderBack = Instance.new("Frame")
+SliderBack.Size = UDim2.new(0, 180, 0, 8)
+SliderBack.Position = UDim2.new(0, 10, 0, 410)
+SliderBack.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+SliderBack.BorderSizePixel = 0
+SliderBack.Parent = Frame
+
+local SliderFill = Instance.new("Frame")
+SliderFill.Size = UDim2.new(0.47, 0, 1, 0)
+SliderFill.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+SliderFill.BorderSizePixel = 0
+SliderFill.Parent = SliderBack
+
+local SliderButton = Instance.new("TextButton")
+SliderButton.Size = UDim2.new(0, 20, 0, 20)
+SliderButton.Position = UDim2.new(0.47, -10, 0.5, -10)
+SliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SliderButton.Text = ""
+SliderButton.Parent = SliderBack
+
+local SliderBtnCorner = Instance.new("UICorner")
+SliderBtnCorner.CornerRadius = UDim.new(1, 0)
+SliderBtnCorner.Parent = SliderButton
+
+local FOVLabel = Instance.new("TextLabel")
+FOVLabel.Size = UDim2.new(1, 0, 0, 20)
+FOVLabel.Position = UDim2.new(0, 0, 0, 430)
+FOVLabel.BackgroundTransparency = 1
+FOVLabel.Text = "FOV: 100"
+FOVLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+FOVLabel.Font = Enum.Font.Gotham
+FOVLabel.TextSize = 12
+FOVLabel.Parent = Frame
+
+local FOVSliderBack = Instance.new("Frame")
+FOVSliderBack.Size = UDim2.new(0, 180, 0, 8)
+FOVSliderBack.Position = UDim2.new(0, 10, 0, 455)
+FOVSliderBack.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+FOVSliderBack.BorderSizePixel = 0
+FOVSliderBack.Parent = Frame
+
+local FOVSliderFill = Instance.new("Frame")
+FOVSliderFill.Size = UDim2.new(0.33, 0, 1, 0)
+FOVSliderFill.BackgroundColor3 = Color3.fromRGB(255, 100, 100)
+FOVSliderFill.BorderSizePixel = 0
+FOVSliderFill.Parent = FOVSliderBack
+
+local FOVSliderButton = Instance.new("TextButton")
+FOVSliderButton.Size = UDim2.new(0, 20, 0, 20)
+FOVSliderButton.Position = UDim2.new(0.33, -10, 0.5, -10)
+FOVSliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+FOVSliderButton.Text = ""
+FOVSliderButton.Parent = FOVSliderBack
+
+local FOVSliderBtnCorner = Instance.new("UICorner")
+FOVSliderBtnCorner.CornerRadius = UDim.new(1, 0)
+FOVSliderBtnCorner.Parent = FOVSliderButton
+
+local BindLabel = Instance.new("TextLabel")
+BindLabel.Size = UDim2.new(1, 0, 0, 20)
+BindLabel.Position = UDim2.new(0, 0, 0, 480)
+BindLabel.BackgroundTransparency = 1
+BindLabel.Text = "Bind: Q"
+BindLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+BindLabel.Font = Enum.Font.Gotham
+BindLabel.TextSize = 12
+BindLabel.Parent = Frame
+
+local BindButton = Instance.new("TextButton")
+BindButton.Size = UDim2.new(0, 180, 0, 25)
+BindButton.Position = UDim2.new(0, 10, 0, 500)
+BindButton.BackgroundColor3 = Color3.fromRGB(100, 100, 255)
+BindButton.Text = "Clique para mudar bind"
+BindButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+BindButton.Font = Enum.Font.GothamBold
+BindButton.TextSize = 11
+BindButton.Parent = Frame
+
+local BindButtonCorner = Instance.new("UICorner")
+BindButtonCorner.CornerRadius = UDim.new(0, 4)
+BindButtonCorner.Parent = BindButton
+
+OnButton.MouseButton1Click:Connect(function()
+    ESPEnabled = true
+    OnButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    OffButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+end)
+
+OffButton.MouseButton1Click:Connect(function()
+    ESPEnabled = false
+    OnButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    OffButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+end)
+
+local function UpdateESPColor(color)
+    ESPColor = color
+    FOVCircle.Color = color
+    for player, esp in pairs(ESPObjects) do
+        if esp.Highlight and esp.Highlight.Parent then
+            esp.Highlight.FillColor = color
+        end
+        if esp.BoxLines then
+            for _, line in pairs(esp.BoxLines) do
+                line.Color = Color3.new(color.R, color.G, color.B)
+            end
+        end
+        if esp.Label and esp.Label.Parent then
+            esp.Label.TextColor3 = color
+        end
+    end
+end
+
+RedButton.MouseButton1Click:Connect(function() UpdateESPColor(Color3.fromRGB(255, 0, 0)) end)
+GreenButton.MouseButton1Click:Connect(function() UpdateESPColor(Color3.fromRGB(0, 255, 0)) end)
+BlueButton.MouseButton1Click:Connect(function() UpdateESPColor(Color3.fromRGB(0, 100, 255)) end)
+PurpleButton.MouseButton1Click:Connect(function() UpdateESPColor(Color3.fromRGB(200, 0, 255)) end)
+YellowButton.MouseButton1Click:Connect(function() UpdateESPColor(Color3.fromRGB(255, 255, 0)) end)
+WhiteButton.MouseButton1Click:Connect(function() UpdateESPColor(Color3.fromRGB(255, 255, 255)) end)
+
+BoxOnBtn.MouseButton1Click:Connect(function()
+    BoxEnabled = true
+    BoxOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    BoxOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+end)
+
+BoxOffBtn.MouseButton1Click:Connect(function()
+    BoxEnabled = false
+    BoxOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    BoxOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+end)
+
+TracersOnBtn.MouseButton1Click:Connect(function()
+    TracersEnabled = true
+    TracersOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    TracersOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+end)
+
+TracersOffBtn.MouseButton1Click:Connect(function()
+    TracersEnabled = false
+    TracersOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    TracersOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+end)
+
+HealthOnBtn.MouseButton1Click:Connect(function()
+    HealthBarEnabled = true
+    HealthOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    HealthOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+end)
+
+HealthOffBtn.MouseButton1Click:Connect(function()
+    HealthBarEnabled = false
+    HealthOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    HealthOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+end)
+
+NotifyOnBtn.MouseButton1Click:Connect(function()
+    NotifyEnabled = true
+    NotifyOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    NotifyOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+end)
+
+NotifyOffBtn.MouseButton1Click:Connect(function()
+    NotifyEnabled = false
+    NotifyOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    NotifyOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    NotifiedPlayers = {}
+end)
+
+AimbotOnBtn.MouseButton1Click:Connect(function()
+    AimbotEnabled = true
+    AimbotOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    AimbotOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+end)
+
+AimbotOffBtn.MouseButton1Click:Connect(function()
+    AimbotEnabled = false
+    AimbotOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    AimbotOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+end)
+
+BindButton.MouseButton1Click:Connect(function()
+    WaitingForBind = true
+    BindButton.Text = "Pressione uma tecla..."
+    BindButton.BackgroundColor3 = Color3.fromRGB(255, 200, 0)
+end)
+
+local dragging, notifyDragging, volumeDragging = false, false, false
+local fovDragging = false
+
+SliderButton.MouseButton1Down:Connect(function() dragging = true end)
+NotifySliderButton.MouseButton1Down:Connect(function() notifyDragging = true end)
+VolumeSliderButton.MouseButton1Down:Connect(function() volumeDragging = true end)
+FOVSliderButton.MouseButton1Down:Connect(function() fovDragging = true end)
+
+game:GetService("UserInputService").InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging, notifyDragging, volumeDragging, fovDragging = false, false, false, false
+    end
+end)
+
+local UserInputService = game:GetService("UserInputService")
+local Mouse = LocalPlayer:GetMouse()
+
+local mouseButtonNames = {
+    [Enum.UserInputType.MouseButton1] = "Mouse1",
+    [Enum.UserInputType.MouseButton2] = "Mouse2",
+    [Enum.UserInputType.MouseButton3] = "Mouse3"
+}
+
+local function ToggleAimbot()
+    AimbotEnabled = not AimbotEnabled
+    if AimbotEnabled then
+        AimbotOnBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+        AimbotOffBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    else
+        AimbotOnBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+        AimbotOffBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    end
+end
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if WaitingForBind then
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            AimbotBind = input.KeyCode
+            AimbotBindType = "Keyboard"
+            BindLabel.Text = "Bind: " .. input.KeyCode.Name
+            BindButton.Text = "Clique para mudar bind"
+            BindButton.BackgroundColor3 = Color3.fromRGB(100, 100, 255)
+            WaitingForBind = false
+        elseif mouseButtonNames[input.UserInputType] then
+            AimbotBind = input.UserInputType
+            AimbotBindType = "Mouse"
+            BindLabel.Text = "Bind: " .. mouseButtonNames[input.UserInputType]
+            BindButton.Text = "Clique para mudar bind"
+            BindButton.BackgroundColor3 = Color3.fromRGB(100, 100, 255)
+            WaitingForBind = false
+        end
+        return
+    end
+    
+    if not gameProcessed then
+        if AimbotBindType == "Keyboard" and input.KeyCode == AimbotBind then
+            ToggleAimbot()
+        elseif AimbotBindType == "Mouse" and input.UserInputType == AimbotBind then
+            ToggleAimbot()
+        end
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if dragging then
+        local mouse = LocalPlayer:GetMouse()
+        local relativeX = mouse.X - SliderBack.AbsolutePosition.X
+        local percentage = math.clamp(relativeX / SliderBack.AbsoluteSize.X, 0, 1)
+        MaxDistance = math.floor(50 + (percentage * 950))
+        DistanceLabel.Text = "Distância: " .. MaxDistance .. "m"
+        SliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+        SliderButton.Position = UDim2.new(percentage, -10, 0.5, -10)
+    end
+    if notifyDragging then
+        local mouse = LocalPlayer:GetMouse()
+        local relativeX = mouse.X - NotifySliderBack.AbsolutePosition.X
+        local percentage = math.clamp(relativeX / NotifySliderBack.AbsoluteSize.X, 0, 1)
+        NotifyDistance = math.floor(10 + (percentage * 190))
+        NotifyDistLabel.Text = "Notify Dist: " .. NotifyDistance .. "m"
+        NotifySliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+        NotifySliderButton.Position = UDim2.new(percentage, -10, 0.5, -10)
+    end
+    if volumeDragging then
+        local mouse = LocalPlayer:GetMouse()
+        local relativeX = mouse.X - VolumeSliderBack.AbsolutePosition.X
+        local percentage = math.clamp(relativeX / VolumeSliderBack.AbsoluteSize.X, 0, 1)
+        NotifyVolume = 0.1 + (percentage * 0.9)
+        VolumeLabel.Text = "Volume: " .. math.floor(NotifyVolume * 100) .. "%"
+        VolumeSliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+        VolumeSliderButton.Position = UDim2.new(percentage, -10, 0.5, -10)
+    end
+    if fovDragging then
+        local mouse = LocalPlayer:GetMouse()
+        local relativeX = mouse.X - FOVSliderBack.AbsolutePosition.X
+        local percentage = math.clamp(relativeX / FOVSliderBack.AbsoluteSize.X, 0, 1)
+        AimbotFOV = math.floor(50 + (percentage * 250))
+        FOVLabel.Text = "FOV: " .. AimbotFOV
+        FOVSliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+        FOVSliderButton.Position = UDim2.new(percentage, -10, 0.5, -10)
+        FOVCircle.Radius = AimbotFOV
+    end
+    
+    FOVCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    FOVCircle.Visible = AimbotEnabled
+end)
+
+local function CreateHighlight(character)
+    local highlight = Instance.new("Highlight")
+    highlight.FillColor = ESPColor
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.5
+    highlight.OutlineTransparency = 0
+    highlight.Parent = character
+    return highlight
+end
+
+local function CreateBox()
+    local lines = {}
+    for i = 1, 4 do
+        local line = Drawing.new("Line")
+        line.Thickness = 2
+        line.Color = Color3.new(ESPColor.R, ESPColor.G, ESPColor.B)
+        line.Transparency = 1
+        line.Visible = false
+        table.insert(lines, line)
+    end
+    return lines
+end
+
+local function CreateHealthBar()
+    local lines = {}
+    for i = 1, 2 do
+        local line = Drawing.new("Line")
+        line.Thickness = 3
+        line.Transparency = 1
+        line.Visible = false
+        table.insert(lines, line)
+    end
+    return lines
+end
+
+local function CreateTracer()
+    local line = Drawing.new("Line")
+    line.Thickness = 2
+    line.Color = Color3.new(1, 1, 1)
+    line.Transparency = 1
+    return line
+end
+
+local function CreateNameTag(character, player)
+    local hrp = character:WaitForChild("HumanoidRootPart", 5)
+    if not hrp then return nil end
+    local billboard = Instance.new("BillboardGui")
+    billboard.Adornee = hrp
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = hrp
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(1, 0, 1, 0)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = player.Name
+    nameLabel.TextColor3 = ESPColor
+    nameLabel.TextStrokeTransparency = 0
+    nameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    nameLabel.Font = Enum.Font.SourceSansBold
+    nameLabel.TextSize = 18
+    nameLabel.Parent = billboard
+    return billboard, nameLabel
+end
+
+local function GetClosestPlayerInFOV()
+    local closestPlayer, closestDistance = nil, math.huge
+    local screenCenter = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            local character = player.Character
+            local head = character:FindFirstChild("Head")
+            local humanoid = character:FindFirstChild("Humanoid")
+            
+            if head and humanoid and humanoid.Health > 0 then
+                local screenPos, onScreen = Camera:WorldToViewportPoint(head.Position)
+                if onScreen then
+                    local distance = (Vector2.new(screenPos.X, screenPos.Y) - screenCenter).Magnitude
+                    if distance < AimbotFOV and distance < closestDistance then
+                        closestPlayer = player
+                        closestDistance = distance
+                    end
+                end
+            end
+        end
+    end
+    
+    return closestPlayer
+end
+
+RunService.RenderStepped:Connect(function()
+    if AimbotEnabled then
+        local targetPlayer = GetClosestPlayerInFOV()
+        if targetPlayer and targetPlayer.Character then
+            local head = targetPlayer.Character:FindFirstChild("Head")
+            if head then
+                Camera.CFrame = CFrame.new(Camera.CFrame.Position, head.Position)
+            end
+        end
+    end
+end)
+
+local function AddESP(player)
+    if player == LocalPlayer then return end
+    
+    local function Setup(character)
+        task.wait(0.1)
+        if not character or not character.Parent then return end
+        
+        local highlight = CreateHighlight(character)
+        local boxLines = CreateBox()
+        local healthBar = CreateHealthBar()
+        local billboard, label = CreateNameTag(character, player)
+        
+        if not billboard then 
+            if highlight then highlight:Destroy() end
+            if boxLines then for _, line in pairs(boxLines) do line:Remove() end end
+            if healthBar then for _, line in pairs(healthBar) do line:Remove() end end
+            return 
+        end
+        
+        local tracer = CreateTracer()
+        
+        ESPObjects[player] = {
+            Highlight = highlight,
+            BoxLines = boxLines,
+            HealthBar = healthBar,
+            Billboard = billboard,
+            Label = label,
+            Character = character,
+            Tracer = tracer
+        }
+        
+        local connection = RunService.RenderStepped:Connect(function()
+            if not character or not character.Parent then return end
+            
+            local hrp = character:FindFirstChild("HumanoidRootPart")
+            local localChar = LocalPlayer.Character
+            local localHrp = localChar and localChar:FindFirstChild("HumanoidRootPart")
+            
+            if hrp and localHrp and label and highlight and highlight.Parent then
+                local distance = (localHrp.Position - hrp.Position).Magnitude
+                
+                if distance <= MaxDistance then
+                    label.Text = player.Name .. "\n" .. math.floor(distance) .. "m"
+                    highlight.Enabled = ESPEnabled and BoxEnabled
+                    
+                    if boxLines and ESPEnabled and BoxEnabled then
+                        local head = character:FindFirstChild("Head")
+                        if head then
+                            local headPos = Camera:WorldToViewportPoint(head.Position + Vector3.new(0, 0.5, 0))
+                            local legPos = Camera:WorldToViewportPoint(hrp.Position - Vector3.new(0, 3, 0))
+                            
+                            if headPos.Z > 0 and legPos.Z > 0 then
+                                local height = math.abs(headPos.Y - legPos.Y)
+                                local width = height / 2
+                                local x, y = headPos.X - width / 2, headPos.Y
+                                
+                                boxLines[1].From = Vector2.new(x, y)
+                                boxLines[1].To = Vector2.new(x + width, y)
+                                boxLines[2].From = Vector2.new(x + width, y)
+                                boxLines[2].To = Vector2.new(x + width, y + height)
+                                boxLines[3].From = Vector2.new(x + width, y + height)
+                                boxLines[3].To = Vector2.new(x, y + height)
+                                boxLines[4].From = Vector2.new(x, y + height)
+                                boxLines[4].To = Vector2.new(x, y)
+                                
+                                for _, line in pairs(boxLines) do
+                                    line.Visible = true
+                                end
+                                
+                                if healthBar and HealthBarEnabled then
+                                    local humanoid = character:FindFirstChild("Humanoid")
+                                    if humanoid then
+                                        local hpPercent = humanoid.Health / humanoid.MaxHealth
+                                        local barX = x - 7
+                                        local barHeight = height * hpPercent
+                                        
+                                        healthBar[1].From = Vector2.new(barX, y)
+                                        healthBar[1].To = Vector2.new(barX, y + height)
+                                        healthBar[1].Color = Color3.new(0.2, 0.2, 0.2)
+                                        healthBar[1].Visible = true
+                                        
+                                        healthBar[2].From = Vector2.new(barX, y + height)
+                                        healthBar[2].To = Vector2.new(barX, y + height - barHeight)
+                                        healthBar[2].Color = hpPercent > 0.5 and Color3.new(0, 1, 0) or hpPercent > 0.25 and Color3.new(1, 1, 0) or Color3.new(1, 0, 0)
+                                        healthBar[2].Visible = true
+                                    end
+                                elseif healthBar then
+                                    for _, line in pairs(healthBar) do
+                                        line.Visible = false
+                                    end
+                                end
+                            else
+                                for _, line in pairs(boxLines) do
+                                    line.Visible = false
+                                end
+                                if healthBar then
+                                    for _, line in pairs(healthBar) do
+                                        line.Visible = false
+                                    end
+                                end
+                            end
+                        end
+                    elseif boxLines then
+                        for _, line in pairs(boxLines) do
+                            line.Visible = false
+                        end
+                        if healthBar then
+                            for _, line in pairs(healthBar) do
+                                line.Visible = false
+                            end
+                        end
+                    end
+                    
+                    billboard.Enabled = ESPEnabled
+                    
+                    if TracersEnabled and ESPEnabled and ESPObjects[player].Tracer then
+                        local tracer = ESPObjects[player].Tracer
+                        local screenPos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
+                        if onScreen then
+                            tracer.From = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y)
+                            tracer.To = Vector2.new(screenPos.X, screenPos.Y)
+                            tracer.Color = Color3.new(ESPColor.R, ESPColor.G, ESPColor.B)
+                            tracer.Visible = true
+                        else
+                            tracer.Visible = false
+                        end
+                    elseif ESPObjects[player].Tracer then
+                        ESPObjects[player].Tracer.Visible = false
+                    end
+                    
+                    if NotifyEnabled then
+                        if distance <= NotifyDistance then
+                            if not NotifiedPlayers[player] then
+                                NotifiedPlayers[player] = true
+                                
+                                local sound = Instance.new("Sound")
+                                sound.SoundId = "rbxassetid://9086208751"
+                                sound.Volume = NotifyVolume
+                                sound.Parent = game:GetService("SoundService")
+                                sound:Play()
+                                game:GetService("Debris"):AddItem(sound, 2)
+                                
+                                game.StarterGui:SetCore("SendNotification", {
+                                    Title = "⚠️ ALERTA DE PROXIMIDADE";
+                                    Text = player.Name .. " está a " .. math.floor(distance) .. "m!";
+                                    Duration = 3;
+                                })
+                            end
+                        elseif distance > NotifyDistance + 10 then
+                            NotifiedPlayers[player] = nil
+                        end
+                    else
+                        NotifiedPlayers[player] = nil
+                    end
+                else
+                    highlight.Enabled = false
+                    if boxLines then
+                        for _, line in pairs(boxLines) do
+                            line.Visible = false
+                        end
+                    end
+                    if healthBar then
+                        for _, line in pairs(healthBar) do
+                            line.Visible = false
+                        end
+                    end
+                    billboard.Enabled = false
+                    if ESPObjects[player].Tracer then
+                        ESPObjects[player].Tracer.Visible = false
+                    end
+                end
+            end
+        end)
+        
+        character.AncestryChanged:Connect(function()
+            if not character.Parent then
+                connection:Disconnect()
+                if ESPObjects[player] then
+                    if ESPObjects[player].Highlight then ESPObjects[player].Highlight:Destroy() end
+                    if ESPObjects[player].BoxLines then
+                        for _, line in pairs(ESPObjects[player].BoxLines) do
+                            line:Remove()
+                        end
+                    end
+                    if ESPObjects[player].HealthBar then
+                        for _, line in pairs(ESPObjects[player].HealthBar) do
+                            line:Remove()
+                        end
+                    end
+                    if ESPObjects[player].Billboard then ESPObjects[player].Billboard:Destroy() end
+                    if ESPObjects[player].Tracer then ESPObjects[player].Tracer:Remove() end
+                    ESPObjects[player] = nil
+                end
+            end
+        end)
+    end
+    
+    if player.Character then
+        Setup(player.Character)
+    end
+    
+    player.CharacterAdded:Connect(Setup)
+end
+
+for _, player in pairs(Players:GetPlayers()) do
+    AddESP(player)
+end
+
+Players.PlayerAdded:Connect(AddESP)
+
+Players.PlayerRemoving:Connect(function(player)
+    if ESPObjects[player] then
+        if ESPObjects[player].Highlight then ESPObjects[player].Highlight:Destroy() end
+        if ESPObjects[player].BoxLines then
+            for _, line in pairs(ESPObjects[player].BoxLines) do
+                line:Remove()
+            end
+        end
+        if ESPObjects[player].HealthBar then
+            for _, line in pairs(ESPObjects[player].HealthBar) do
+                line:Remove()
+            end
+        end
+        if ESPObjects[player].Billboard then ESPObjects[player].Billboard:Destroy() end
+        if ESPObjects[player].Tracer then ESPObjects[player].Tracer:Remove() end
+        ESPObjects[player] = nil
+    end
+end)
+
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.E then
+        ESPEnabled = not ESPEnabled
+        print("ESP:", ESPEnabled and "LIGADO" or "DESLIGADO")
+    elseif input.KeyCode == Enum.KeyCode.H then
+        Frame.Visible = not Frame.Visible
+    end
+end)
+
+print("ESP Carregado! Pressione H para abrir/fechar GUI")
